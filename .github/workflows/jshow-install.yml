@@ -7,6 +7,10 @@ on:
         description: Reviewed 40 character commit SHA of this tap
         required: true
         type: string
+      upgrade_from_sha:
+        description: Earlier reviewed tap commit with an older jshow version (leave empty for a fresh install)
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -36,12 +40,43 @@ jobs:
           test "$(git -C "$tap" rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git -C "$tap" status --porcelain)"
           ruby -c "$tap/Casks/jshow.rb"
-      - name: Install the published ZIP with Homebrew
+      - name: Install the published ZIP or upgrade from an earlier cask
+        env:
+          PREVIOUS: ${{ inputs.upgrade_from_sha }}
+        shell: bash
         run: |
           test ! -e "$(brew --caskroom)/jshow"
           test ! -e /Applications/jshow.app
           mkdir "$RUNNER_TEMP/Applications"
+          tap=$(brew --repo stephan1226/tap)
+          if [[ -n "$PREVIOUS" ]]; then
+            [[ "$PREVIOUS" =~ ^[0-9a-f]{40}$ ]]
+            test "$PREVIOUS" != "$GITHUB_SHA"
+            git -C "$tap" merge-base --is-ancestor "$PREVIOUS" "$GITHUB_SHA"
+            git -C "$tap" checkout --quiet --detach "$PREVIOUS"
+            test "$(git -C "$tap" rev-parse HEAD)" = "$PREVIOUS"
+            ruby -c "$tap/Casks/jshow.rb"
+          fi
           brew install --cask --appdir="$RUNNER_TEMP/Applications" "$CASK"
+          if [[ -n "$PREVIOUS" ]]; then
+            plist="$RUNNER_TEMP/Applications/jshow.app/Contents/Info.plist"
+            before=$(plutil -extract CFBundleShortVersionString raw -o - "$plist")
+            [[ "$before" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            brew info --cask --json=v2 "$CASK" | jq -e --arg ver "$before" '
+              .casks | length == 1 and (.[0] |
+                .tap == "stephan1226/tap" and .token == "jshow" and
+                .version == $ver and .installed == $ver)'
+            git -C "$tap" checkout --quiet --detach "$GITHUB_SHA"
+            test "$(git -C "$tap" rev-parse HEAD)" = "$GITHUB_SHA"
+            test -z "$(git -C "$tap" status --porcelain)"
+            target=$(brew info --cask --json=v2 "$CASK" | jq -er '.casks[0].version')
+            [[ "$target" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            ruby -rrubygems -e 'abort "Expected a newer version" unless Gem::Version.new(ARGV[1]) > Gem::Version.new(ARGV[0])' "$before" "$target"
+            brew upgrade --cask "$CASK"
+            test "$(plutil -extract CFBundleShortVersionString raw -o - "$plist")" = "$target"
+            echo "Homebrew upgraded jshow $before ($PREVIOUS) to $target ($GITHUB_SHA)." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          test ! -e /Applications/jshow.app
           brew list --cask --versions jshow
           brew info --cask --json=v2 "$CASK" > "$RUNNER_TEMP/receipt.json"
       - name: Check bundle, release checksums and source revision
@@ -95,4 +130,5 @@ jobs:
         run: |
           brew uninstall --cask "$CASK"
           test ! -e "$RUNNER_TEMP/Applications/jshow.app"
+          test ! -e /Applications/jshow.app
           test ! -e "$(brew --caskroom)/jshow"
