@@ -10,7 +10,7 @@ cask "jshow" do
   homepage "https://github.com/Stephan1226/jshow"
 
   depends_on arch: :arm64
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "jshow.app"
 end
