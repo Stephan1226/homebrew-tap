@@ -26,4 +26,9 @@ ZIP으로 직접 설치한 `/Applications/jshow.app`이 있으면 앱을 종료�
 
 ### jshow 배포 검증
 
-[설치 검사](https://github.com/Stephan1226/homebrew-tap/actions/workflows/jshow-install.yml)는 기본 브랜치에 워크플로가 처음 등록된 후 사용할 수 있습니다. 수동으로 실행할 때 검토한 탭 브랜치와 그 커밋의 40자리 SHA를 지정합니다. 별도 macOS VM에서 공개 ZIP을 설치하고 버전, 체크섬, 코드 서명, 다운로드 격리 속성, 소스 태그와 제거 결과를 확인합니다. 실행 결과에 Gatekeeper 판정을 따로 표시합니다. 설치 검사에서 앱을 열거나 macOS의 실행 승인 설정을 바꾸는 작업은 없습니다.
+[수동 설치 검사](https://github.com/Stephan1226/homebrew-tap/actions/workflows/jshow-install.yml)에서 검토한 탭 브랜치를 선택하고 해당 커밋의 40자리 SHA를 `expected_sha`에 입력합니다.
+
+- 새로 설치할 때는 `upgrade_from_sha`를 비워 둡니다.
+- 기존 버전에서 업데이트하려면 `upgrade_from_sha`에 이전 버전을 배포한 **탭 저장소**의 검토된 커밋 SHA 40자리를 입력합니다. 현재 커밋이 이 커밋을 이력에 포함해야 합니다. 가상 Mac에서 이전 버전을 설치하고 버전과 설치 기록을 확인한 뒤 탭을 새 커밋으로 바꾸고 `brew upgrade --cask stephan1226/tap/jshow`를 실행합니다.
+
+두 경우 모두 별도 macOS VM에서 최종 버전, 체크섬, 코드 서명, 다운로드 격리 속성, 소스 태그와 제거 결과를 확인합니다. Gatekeeper 판정은 실행 결과에 별도로 표시합니다. 앱을 열거나 macOS의 실행 승인 설정을 바꾸지 않습니다.
