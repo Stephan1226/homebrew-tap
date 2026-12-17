@@ -1,0 +1,90 @@
+name: jshow Homebrew install
+run-name: jshow install · ${{ github.ref_name }}
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Reviewed 40 character commit SHA of this tap
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_ANALYTICS: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      CASK: stephan1226/tap/jshow
+    steps:
+      - name: Verify the reviewed tap revision on the disposable runner
+        env:
+          REVIEWED: ${{ inputs.expected_sha }}
+        run: |
+          test "$REVIEWED" = "$GITHUB_SHA"
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$(uname -m)" = arm64
+          brew --version
+          brew tap stephan1226/tap
+          tap=$(brew --repo stephan1226/tap)
+          git -C "$tap" fetch --no-tags origin "$GITHUB_SHA"
+          git -C "$tap" checkout --quiet --detach "$GITHUB_SHA"
+          test "$(git -C "$tap" rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git -C "$tap" status --porcelain)"
+          ruby -c "$tap/Casks/jshow.rb"
+      - name: Install the published ZIP with Homebrew
+        run: |
+          test ! -e "$(brew --caskroom)/jshow"
+          test ! -e /Applications/jshow.app
+          mkdir "$RUNNER_TEMP/Applications"
+          brew install --cask --appdir="$RUNNER_TEMP/Applications" "$CASK"
+          brew list --cask --versions jshow
+          brew info --cask --json=v2 "$CASK" > "$RUNNER_TEMP/receipt.json"
+      - name: Check bundle, release checksums and source revision
+        run: |
+          app="$RUNNER_TEMP/Applications/jshow.app"
+          plist="$app/Contents/Info.plist"
+          version=$(plutil -extract CFBundleShortVersionString raw -o - "$plist")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(plutil -extract CFBundleIdentifier raw -o - "$plist")" = com.stephan1226.jshow
+          test "$(lipo -archs "$app/Contents/MacOS/jshow")" = arm64
+          test "$(plutil -extract LSMinimumSystemVersion raw -o - "$plist")" = 14.0
+          codesign --verify --deep --strict "$app"
+          codesign -dv --verbose=3 "$app" 2>&1 | grep '^Signature=adhoc$'
+          xattr -p com.apple.quarantine "$app" > /dev/null
+          release="https://github.com/Stephan1226/jshow/releases/download/v$version"
+          zip="jshow-$version-arm64.zip"
+          curl --retry 3 -fsSL "$release/SHA256SUMS.txt" -o "$RUNNER_TEMP/SHA256SUMS.txt"
+          sha=$(awk -v name="$zip" '$2==name { print $1 }' "$RUNNER_TEMP/SHA256SUMS.txt")
+          [[ "$sha" =~ ^[0-9a-f]{64}$ ]]
+          jq -e --arg ver "$version" --arg sha "$sha" --arg url "$release/$zip" '
+            .casks | length == 1 and (.[0] |
+              .tap == "stephan1226/tap" and .token == "jshow" and .version == $ver and
+              .installed == $ver and .sha256 == $sha and .url == $url)
+          ' "$RUNNER_TEMP/receipt.json"
+          revision=$(git ls-remote https://github.com/Stephan1226/jshow.git "refs/tags/v$version" | cut -f1)
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          jq -e --arg rev "$revision" --arg ver "$version" '
+            .product == "jshow" and .revision == $rev and .version == $ver and
+            .releaseProfile == "agpl" and .dirty == false and .arch == "arm64"
+          ' "$app/Contents/Resources/licenses/manifest.json"
+          echo "Verified jshow $version · source $revision · archive $sha" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Report Gatekeeper assessment separately from installation
+        run: |
+          app="$RUNNER_TEMP/Applications/jshow.app"
+          if spctl --assess --type execute --verbose=3 "$app"; then
+            echo 'Gatekeeper accepted the app on this VM.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo '::warning::Gatekeeper did not approve this ad hoc build on the VM.'
+            echo 'Gatekeeper did not approve the app on this VM.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo 'No application launch or security changes were attempted.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Check uninstallation on the VM
+        run: |
+          brew uninstall --cask "$CASK"
+          test ! -e "$RUNNER_TEMP/Applications/jshow.app"
+          test ! -e "$(brew --caskroom)/jshow"
