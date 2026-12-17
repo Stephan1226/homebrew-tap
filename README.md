@@ -3,9 +3,22 @@
 ```bash
 brew install --cask stephan1226/tap/daily-report
 brew install --cask stephan1226/tap/device-preview
+brew install --cask stephan1226/tap/jshow
 ```
 
 | cask | 설명 |
 | --- | --- |
 | daily-report | 업무 보고서(일지)를 쓰고 서명해서 PDF·docx로 저장하는 맥 앱 |
 | device-preview | 웹 페이지를 갤럭시 폴드·아이폰·아이패드 등 여러 기기 화면으로 나란히 띄우고, 한 기기 조작을 모든 기기에 반영하는 맥 앱 |
+| [jshow](https://github.com/Stephan1226/jshow) | 화면을 녹화하고 자막을 편집하는 맥 앱. Apple Silicon과 macOS 14 이상이 필요합니다. |
+
+## jshow 설치 및 업데이트
+
+```bash
+brew install --cask stephan1226/tap/jshow
+brew upgrade --cask stephan1226/tap/jshow
+```
+
+3.0.0은 빌드할 때 임시 서명(ad hoc)했습니다. Apple 공증을 받지 않아 macOS에서 처음 열 때 차단될 수 있습니다. 설치 과정에서 다운로드 격리 속성을 제거하지 않습니다. [공개 소스와 배포 파일](https://github.com/Stephan1226/jshow/releases/tag/v3.0.0)을 확인하고 신뢰하는 경우에만 [Apple의 앱별 열기 안내](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac)를 따르세요.
+
+`brew uninstall --cask stephan1226/tap/jshow`는 앱을 제거하며 녹화 파일과 프로젝트는 보존합니다.
