@@ -31,4 +31,6 @@ ZIP으로 직접 설치한 `/Applications/jshow.app`이 있으면 앱을 종료�
 - 새로 설치할 때는 `upgrade_from_sha`를 비워 둡니다.
 - 기존 버전에서 업데이트하려면 `upgrade_from_sha`에 이전 버전을 배포한 **탭 저장소**의 검토된 커밋 SHA 40자리를 입력합니다. 현재 커밋이 이 커밋을 이력에 포함해야 합니다. 가상 Mac에서 이전 버전을 설치하고 버전과 설치 기록을 확인한 뒤 탭을 새 커밋으로 바꾸고 `brew upgrade --cask stephan1226/tap/jshow`를 실행합니다.
 
+두 버전이 모두 공개되어 있어야 업데이트를 검사할 수 있습니다. 첫 배포인 3.0.0에서 이후 버전으로 올릴 때는 이전 탭 커밋 [`ab882e75a3b104fec2c5eeaf35b2abe86108da12`](https://github.com/Stephan1226/homebrew-tap/commit/ab882e75a3b104fec2c5eeaf35b2abe86108da12)을 사용할 수 있습니다.
+
 두 경우 모두 별도 macOS VM에서 최종 버전, 체크섬, 코드 서명, 다운로드 격리 속성, 소스 태그와 제거 결과를 확인합니다. Gatekeeper 판정은 실행 결과에 별도로 표시합니다. 앱을 열거나 macOS의 실행 승인 설정을 바꾸지 않습니다.

@@ -76,6 +76,7 @@ jobs:
             test "$(plutil -extract CFBundleShortVersionString raw -o - "$plist")" = "$target"
             echo "Homebrew upgraded jshow $before ($PREVIOUS) to $target ($GITHUB_SHA)." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
+          test ! -e /Applications/jshow.app
           brew list --cask --versions jshow
           brew info --cask --json=v2 "$CASK" > "$RUNNER_TEMP/receipt.json"
       - name: Check bundle, release checksums and source revision
