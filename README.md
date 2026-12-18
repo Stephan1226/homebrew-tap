@@ -18,9 +18,9 @@ Homebrew는 전체 이름을 지정해 설치할 때 jshow 항목을 자동으�
 
 ZIP으로 직접 설치한 `/Applications/jshow.app`이 있으면 앱을 종료하고 기존 앱 본체를 다른 폴더로 옮긴 뒤 설치하세요. 녹화 파일과 프로젝트는 옮길 필요가 없습니다.
 
-이미 이 탭을 사용 중이면 `brew upgrade --cask stephan1226/tap/jshow`로 업데이트하세요.
+Homebrew로 jshow를 설치했다면 `brew upgrade --cask stephan1226/tap/jshow`로 업데이트하세요.
 
-3.0.0은 빌드할 때 임시 서명(ad hoc)했습니다. Apple 공증을 받지 않아 macOS에서 처음 열 때 차단될 수 있습니다. 설치 과정에서 다운로드 격리 속성을 제거하지 않습니다. [공개 소스와 배포 파일](https://github.com/Stephan1226/jshow/releases/tag/v3.0.0)을 확인하고 신뢰하는 경우에만 [Apple의 앱별 열기 안내](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac)를 따르세요.
+3.0.1은 빌드할 때 임시 서명(ad hoc)했습니다. Apple Developer ID 서명과 공증을 받지 않아 macOS가 첫 실행을 차단할 수 있습니다. [가상 Mac에서 설치한 뒤 확인한 결과](https://github.com/Stephan1226/homebrew-tap/actions/runs/50195401385)에서도 Gatekeeper가 실행을 거부했습니다. 설치 과정에서 다운로드 격리 속성을 제거하지 않습니다. [공개 소스와 배포 파일](https://github.com/Stephan1226/jshow/releases/tag/v3.0.1)을 확인하고 신뢰하는 경우에만 [Apple의 앱별 열기 안내](https://support.apple.com/ko-kr/guide/mac-help/mh40616/mac)를 따르세요.
 
 `brew uninstall --cask stephan1226/tap/jshow`는 앱을 제거하며 녹화 파일과 프로젝트는 보존합니다.
 

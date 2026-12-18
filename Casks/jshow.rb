@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 cask "jshow" do
-  version "3.0.0"
-  sha256 "b647ae3ff621c05bd44d6b0cb20b61a0893e56cc83b817cf77951eedc87193a4"
+  version "3.0.1"
+  sha256 "9117145d3c523692617edcc4092dc9db9292a2fe9c6091c51ceadfe8c5cffc66"
 
   url "https://github.com/Stephan1226/jshow/releases/download/v#{version}/jshow-#{version}-arm64.zip"
   name "jshow"
